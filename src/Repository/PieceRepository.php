@@ -11,9 +11,22 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class PieceRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function findAvecInterventions(): array
     {
-        parent::__construct($registry, Piece::class);
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.interventions', 'i')->addSelect('i')
+            ->orderBy('p.nom')
+            ->getQuery()->getResult();
+    }
+
+    public function findUneAvecInterventionsEtMachines(int $id): ?Piece
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.interventions', 'i')->addSelect('i')
+            ->leftJoin('i.machine', 'm')->addSelect('m')
+            ->andWhere('p.id = :id')->setParameter('id', $id)
+            ->orderBy('i.id')
+            ->getQuery()->getOneOrNullResult();
     }
 
 //    /**

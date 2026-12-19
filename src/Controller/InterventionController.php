@@ -8,9 +8,12 @@ use App\Service\ClotureIntervention;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpKernel\Attribute\IsSignatureValid;
 
 class InterventionController extends AbstractController
 {
@@ -31,9 +34,16 @@ class InterventionController extends AbstractController
     }
 
     #[Route('/interventions/{id}', name: 'interventions_show', requirements: ['id' => '\d+'])]
-    public function show(Intervention $intervention): Response
+    public function show(Intervention $intervention, UriSigner $signer): Response
     {
-        return $this->render('intervention/show.html.twig', ['intervention' => $intervention]);
+        $lienSuivi = $signer->sign(
+            $this->generateUrl('interventions_suivi', ['id' => $intervention->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
+            new \DateInterval('P7D'),
+        );
+        return $this->render('intervention/show.html.twig', [
+            'intervention' => $intervention,
+            'lienSuivi' => $lienSuivi,
+        ]);
     }
 
     #[Route('/interventions/{id}/cloture', name: 'interventions_cloturer', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -43,5 +53,16 @@ class InterventionController extends AbstractController
     {
         $cloture->cloturer($intervention);
         return $this->redirectToRoute('interventions_show', ['id' => $intervention->getId()]);
+    }
+
+    #[Route('/suivi/{id}', name: 'interventions_suivi', requirements: ['id' => '\d+'])]
+    #[IsSignatureValid]
+    public function suivi(Intervention $intervention): Response
+    {
+        return new Response(
+            sprintf('Intervention %d : %s', $intervention->getId(), $intervention->getStatut()),
+            200,
+            ['Content-Type' => 'text/plain; charset=UTF-8'],
+        );
     }
 }
