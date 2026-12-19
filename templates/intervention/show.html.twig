@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>Intervention {{ intervention.id }}</h1>
+<p>
+Machine
+<a href="/machines/{{ intervention.machine.id }}">{{ intervention.machine.serie }}</a> : {{ intervention.description }},
+déposée le {{ intervention.dateDepot|date('d/m/Y') }}</p>
+<p>Statut : {{ intervention.statut }}</p>
+<p>Pièces : {{ intervention.pieces|map(p => p.nom)|join(', ') }}</p>
+{% endblock %}

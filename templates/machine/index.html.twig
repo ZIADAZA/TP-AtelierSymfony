@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>Les machines de l’atelier</h1>
+<ul>
+{% for m in machines %}
+    <li>
+    <a href="/machines/{{ m.id }}">{{ m.serie }}</a>,
+    {{ m.marque }},
+    confiée par {{ m.personne.nom }} : {{ m.interventions|length }} intervention(s)
+    </li>
+{% endfor %}
+</ul>
+{% endblock %}

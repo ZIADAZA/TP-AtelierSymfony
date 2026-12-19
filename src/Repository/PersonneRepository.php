@@ -16,6 +16,14 @@ class PersonneRepository extends ServiceEntityRepository
         parent::__construct($registry, Personne::class);
     }
 
+    public function findAvecMachines(): array
+    {
+    return $this->createQueryBuilder('p')
+        ->leftJoin('p.machines', 'm')->addSelect('m')
+        ->orderBy('p.nom')
+        ->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Personne[] Returns an array of Personne objects
 //     */

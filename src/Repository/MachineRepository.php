@@ -16,6 +16,15 @@ class MachineRepository extends ServiceEntityRepository
         parent::__construct($registry, Machine::class);
     }
 
+    public function findAvecPersonneEtInterventions(): array
+    {
+    return $this->createQueryBuilder('m')
+        ->leftJoin('m.personne', 'p')->addSelect('p')
+        ->leftJoin('m.interventions', 'i')->addSelect('i')
+        ->orderBy('m.serie')
+        ->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Machine[] Returns an array of Machine objects
 //     */

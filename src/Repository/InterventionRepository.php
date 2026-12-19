@@ -16,6 +16,20 @@ class InterventionRepository extends ServiceEntityRepository
         parent::__construct($registry, Intervention::class);
     }
 
+    public function chercherOuvertes(string $mot): array
+    {
+        $qb = $this->createQueryBuilder('i')
+            ->join('i.machine', 'm')->addSelect('m')     
+            ->andWhere("i.statut != 'clos'")             
+            ->orderBy('i.id');
+
+        if ('' !== $mot) {                               
+            $qb->andWhere('LOWER(i.description) LIKE :mot')
+                ->setParameter('mot', '%'.mb_strtolower($mot).'%');
+        }
+        return $qb->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Intervention[] Returns an array of Intervention objects
 //     */
