@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PersonneController extends AbstractController
 {
-    #[Route('/personnes', name: 'app_personne')]
+    #[Route('/personnes', name: 'personnes_index')]
     public function index(PersonneRepository $repo): Response
     {
         return $this->render('personne/index.html.twig', ['personnes' => $repo->findAvecMachines()]);

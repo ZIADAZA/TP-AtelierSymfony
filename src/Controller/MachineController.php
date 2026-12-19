@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class MachineController extends AbstractController
 {
     
-    #[Route('/machine', name: 'app_machine')]
+    #[Route('/machines', name: 'machines_index')]
     public function index(MachineRepository $repo): Response
 {
     return $this->render('machine/index.html.twig', [
